@@ -3,6 +3,7 @@ import {
   LotteryValidationError,
   loadLotterySnapshot,
   validateBatch,
+  validateNumber,
 } from './engine.mjs';
 import {
   MCP_DEFAULT_PROTOCOL,
@@ -128,6 +129,47 @@ export default {
       });
     }
 
+    if (
+      (url.pathname === '/api/check' || url.pathname.startsWith('/check/')) &&
+      request.method === 'GET'
+    ) {
+      const numFromPath = url.pathname.startsWith('/check/')
+        ? url.pathname.slice('/check/'.length).replace(/\/+$/, '')
+        : '';
+      const number = (
+        url.searchParams.get('n') ||
+        url.searchParams.get('numero') ||
+        url.searchParams.get('number') ||
+        numFromPath
+      ).trim();
+      const played =
+        url.searchParams.get('played') ||
+        url.searchParams.get('jugado') ||
+        '20';
+      const paid =
+        url.searchParams.get('paid') ||
+        url.searchParams.get('pagado') ||
+        undefined;
+      try {
+        const snapshot = await loadLotterySnapshot(resultsUrl);
+        const result = validateNumber({ number, played, paid }, snapshot);
+        return jsonResponse(result, 200, {
+          'Cache-Control': 'public, max-age=60',
+          'Access-Control-Allow-Origin': '*',
+        });
+      } catch (err) {
+        if (err instanceof LotteryValidationError) {
+          return jsonResponse({ error: err.message }, 422, {
+            'Access-Control-Allow-Origin': '*',
+          });
+        }
+        return jsonResponse(
+          { error: 'No se pudo comprobar en este momento' },
+          500,
+        );
+      }
+    }
+
     if (url.pathname === '/api/validate' && request.method === 'POST') {
       let body;
       try {
@@ -169,7 +211,51 @@ export default {
         return new Response(null, { status: 204, headers: MCP_HEADERS });
       }
 
-      if (request.method === 'GET' || request.method === 'DELETE') {
+      if (request.method === 'GET') {
+        const accept = (request.headers.get('accept') || '').toLowerCase();
+        if (accept.includes('text/event-stream')) {
+          return jsonResponse(
+            {
+              error:
+                'Streamable HTTP stateless endpoint: use POST with JSON-RPC 2.0 payloads.',
+            },
+            405,
+            { ...MCP_HEADERS, Allow: 'POST, OPTIONS' },
+          );
+        }
+        const snapshot = await loadLotterySnapshot(resultsUrl);
+        const majorPrizes = Array.isArray(snapshot?.prizes)
+          ? snapshot.prizes.filter((p) => p.kind !== 'pedrea')
+          : [];
+        return jsonResponse(
+          {
+            name: 'AgentRepo Lotería de Navidad 2026',
+            protocol: 'MCP Streamable HTTP (POST JSON-RPC 2.0)',
+            mcp_endpoint: 'https://loteria.agentrepo.dev/mcp',
+            tools: ['validar_numero', 'validar_numeros'],
+            http_fallback_for_chats_without_mcp:
+              'https://loteria.agentrepo.dev/api/check?n={5_digit_number}&played={euros_played}&paid={euros_paid}',
+            example_check:
+              'https://loteria.agentrepo.dev/api/check?n=11076&played=20',
+            openapi: 'https://loteria.agentrepo.dev/openapi.json',
+            draw_year: 2026,
+            final: Boolean(snapshot?.complete),
+            total_prizes_loaded: Array.isArray(snapshot?.prizes)
+              ? snapshot.prizes.length
+              : 0,
+            major_prizes: majorPrizes,
+            source: snapshot?.source ?? null,
+            updated_at: snapshot?.updated_at ?? null,
+          },
+          200,
+          {
+            'Cache-Control': 'public, max-age=60',
+            'Access-Control-Allow-Origin': '*',
+          },
+        );
+      }
+
+      if (request.method === 'DELETE') {
         return jsonResponse(
           {
             error:

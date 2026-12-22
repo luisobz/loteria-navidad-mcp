@@ -93,4 +93,19 @@ test('worker serves health, openapi.json and rejects forbidden MCP host', async 
     {},
   );
   assert.equal(badHost.status, 403);
+
+  const mcpSseGet = await worker.fetch(
+    new Request('https://loteria.agentrepo.dev/mcp', {
+      method: 'GET',
+      headers: { Accept: 'text/event-stream' },
+    }),
+    {},
+  );
+  assert.equal(mcpSseGet.status, 405);
+
+  const badCheck = await worker.fetch(
+    new Request('https://loteria.agentrepo.dev/api/check?n=123'),
+    {},
+  );
+  assert.equal(badCheck.status, 422);
 });
