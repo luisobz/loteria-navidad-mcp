@@ -464,7 +464,7 @@
       <nav class="tabs" role="tablist" aria-label="Secciones">
         <button class="tab" role="tab" id="tab-check" aria-selected="true" aria-controls="panel-check">Comprobar</button>
         <button class="tab" role="tab" id="tab-prizes" aria-selected="false" aria-controls="panel-prizes">Premios</button>
-        <button class="tab" role="tab" id="tab-ai" aria-selected="false" aria-controls="panel-ai">Muse / IA</button>
+        <button class="tab" role="tab" id="tab-ai" aria-selected="false" aria-controls="panel-ai">IA</button>
       </nav>
     </div>
   </header>
@@ -488,8 +488,8 @@
       </section>
 
       <div class="teaser" id="go-ai" role="button" tabindex="0">
-        <div><strong>¿Comprobar desde WhatsApp?</strong> Conecta Muse con el MCP oficial.</div>
-        <span>Configurar →</span>
+        <div><strong>¿Comprobar con tu IA?</strong> ChatGPT, Claude o Muse.</div>
+        <span>Abrir IA →</span>
       </div>
     </section>
 
@@ -503,36 +503,20 @@
       </div>
     </section>
 
-    <!-- TAB 3: MUSE / CLAUDE / CHATGPT -->
+    <!-- TAB 3: IA -->
     <section id="panel-ai" class="panel" role="tabpanel" aria-labelledby="tab-ai" hidden>
       <div class="card">
-        <h2 style="margin:0 0 10px;font-size:1.05rem;">Conectar con Muse en WhatsApp</h2>
-        <ol class="steps">
-          <li><span class="step-n">1</span><span>Pulsa el botón inferior: <strong>copia el mensaje de alta</strong> y te abre Muse o el selector de WhatsApp.</span></li>
-          <li><span class="step-n">2</span><span><strong>Pega y envía</strong> ese mensaje a tu Muse y acepta el conector de solo lectura (sin acceso a contactos ni chats).</span></li>
-          <li><span class="step-n">3</span><span>Cuando esté activo, manda tu número o foto y escribe: <em>«Usa Agent Repo Lotería para comprobarlo»</em>.</span></li>
-        </ol>
-
-        <button type="button" id="muse-oneclick" class="btn primary">Copiar alta y abrir Muse</button>
+        <h2 style="margin:0 0 10px;font-size:1.05rem;">Abrir con tu asistente</h2>
+        <div class="btn-row" style="margin-top:0;margin-bottom:8px;">
+          <a id="open-chatgpt" class="btn primary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
+          <a id="open-claude" class="btn primary" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a>
+        </div>
+        <button type="button" id="muse-oneclick" class="btn">Copiar y abrir Muse</button>
         <div class="btn-row">
-          <button type="button" id="muse-share" class="btn" hidden>Enviar a WhatsApp</button>
-          <button type="button" id="muse-copy" class="btn">Solo copiar alta</button>
+          <button type="button" id="muse-share" class="btn" hidden>Compartir texto</button>
+          <button type="button" id="copy-mcp" class="btn">Copiar enlace IA</button>
         </div>
-
-        <details>
-          <summary>Ver texto que se envía a Muse</summary>
-          <pre id="prompt-preview" class="prompt-preview"></pre>
-        </details>
-      </div>
-
-      <div class="card">
-        <h2 style="margin:0 0 6px;font-size:1rem;">Claude, ChatGPT y clientes MCP</h2>
-        <p class="note" style="margin-top:0;">Añade esta URL como conector MCP remoto (solo lectura, sin cuenta):</p>
-        <div class="endpoint-row">
-          <span style="overflow:hidden;text-overflow:ellipsis;">https://loteria.agentrepo.dev/mcp</span>
-          <button type="button" id="copy-mcp" class="mini-btn">Copiar</button>
-        </div>
-        <p class="note">Esquema OpenAPI de respaldo: <a href="/openapi.json" target="_blank" rel="noopener noreferrer">/openapi.json</a></p>
+        <p class="note">En Muse pega el texto en tu chat y acepta el permiso. En ChatGPT o Claude también puedes añadir el enlace en conectores.</p>
       </div>
     </section>
   </main>
@@ -772,8 +756,10 @@
           document.getElementById('prizes-content').innerHTML = '<p class="note">No se pudieron cargar los premios ahora mismo.</p>';
         });
 
-      // Muse / AI actions (Tab 3)
-      document.getElementById('prompt-preview').textContent = SETUP_PROMPT;
+      // IA actions (Tab 3)
+      const encodedPrompt = encodeURIComponent(SETUP_PROMPT);
+      document.getElementById('open-chatgpt').href = `https://chatgpt.com/?q=${encodedPrompt}`;
+      document.getElementById('open-claude').href = `https://claude.ai/new?q=${encodedPrompt}`;
 
       async function copyText(text, okMsg) {
         try {
@@ -781,22 +767,18 @@
           showToast(okMsg);
           return true;
         } catch {
-          showToast('Copia la URL o el texto desde el desplegable.');
+          showToast('No se pudo copiar automáticamente.');
           return false;
         }
       }
 
       document.getElementById('muse-oneclick').addEventListener('click', async () => {
-        await copyText(SETUP_PROMPT, 'Copiado. Pega y envía en el chat de Muse.');
+        await copyText(SETUP_PROMPT, 'Copiado. Pégalo en tu chat de Muse.');
         window.open('https://muse.ai/', '_blank', 'noopener,noreferrer');
       });
 
-      document.getElementById('muse-copy').addEventListener('click', () => {
-        copyText(SETUP_PROMPT, 'Instrucciones copiadas. Pégalas en tu chat de Muse.');
-      });
-
       document.getElementById('copy-mcp').addEventListener('click', () => {
-        copyText(MCP_URL, 'URL MCP copiada al portapapeles.');
+        copyText(MCP_URL, 'Enlace copiado.');
       });
 
       const shareBtn = document.getElementById('muse-share');
@@ -805,10 +787,9 @@
         shareBtn.addEventListener('click', async () => {
           try {
             await navigator.share({ text: SETUP_PROMPT });
-            showToast('Envía el mensaje a tu Muse y confirma el acceso.');
           } catch (err) {
             if (!err || err.name !== 'AbortError') {
-              copyText(SETUP_PROMPT, 'Copiado. Pégalo en tu chat de Muse en WhatsApp.');
+              copyText(SETUP_PROMPT, 'Copiado. Pégalo en tu chat.');
             }
           }
         });
