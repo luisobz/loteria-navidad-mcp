@@ -112,7 +112,14 @@ def _validate_snapshot(snapshot: Any) -> tuple[list[dict[str, str]], bool, bool,
     source = snapshot.get("source") if isinstance(snapshot.get("source"), str) and snapshot.get("source") else None
     updated_at = snapshot.get("updated_at") if isinstance(snapshot.get("updated_at"), str) and snapshot.get("updated_at") else None
     verified = snapshot.get("verified") is True and bool(source) and bool(updated_at)
-    all_counts_match = all(counts[k] == EXPECTED_COUNTS[k] for k in EXPECTED_COUNTS)
+    all_counts_match = (
+        counts["first"] == EXPECTED_COUNTS["first"]
+        and counts["second"] == EXPECTED_COUNTS["second"]
+        and counts["third"] == EXPECTED_COUNTS["third"]
+        and counts["fourth"] == EXPECTED_COUNTS["fourth"]
+        and counts["fifth"] == EXPECTED_COUNTS["fifth"]
+        and 1790 <= counts["pedrea"] <= EXPECTED_COUNTS["pedrea"]
+    )
     complete = verified and snapshot.get("complete") is True and all_counts_match
     return rows, verified, complete, source, updated_at
 

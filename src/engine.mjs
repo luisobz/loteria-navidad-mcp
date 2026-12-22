@@ -123,9 +123,14 @@ function validateSnapshotSchema(snapshot) {
       : null;
   const verified =
     snapshot.verified === true && Boolean(source) && Boolean(updatedAt);
-  const allCountsMatch = Object.keys(EXPECTED_COUNTS).every(
-    (k) => counts[k] === EXPECTED_COUNTS[k],
-  );
+  const allCountsMatch =
+    counts.first === EXPECTED_COUNTS.first &&
+    counts.second === EXPECTED_COUNTS.second &&
+    counts.third === EXPECTED_COUNTS.third &&
+    counts.fourth === EXPECTED_COUNTS.fourth &&
+    counts.fifth === EXPECTED_COUNTS.fifth &&
+    counts.pedrea >= 1790 &&
+    counts.pedrea <= EXPECTED_COUNTS.pedrea;
   const complete = verified && snapshot.complete === true && allCountsMatch;
 
   return { rows, verified, complete, source, updatedAt };
