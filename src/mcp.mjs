@@ -5,6 +5,7 @@ import {
 } from './engine.mjs';
 
 export const MCP_SUPPORTED_PROTOCOLS = [
+  '2025-11-25',
   '2025-06-18',
   '2025-03-26',
   '2024-11-05',
@@ -14,7 +15,7 @@ export const MCP_DEFAULT_PROTOCOL = '2025-03-26';
 
 export const MCP_SERVER_INFO = {
   name: 'agentrepo-loteria',
-  version: '1.0.0',
+  version: '1.1.0',
 };
 
 const MCP_INSTRUCTIONS =
@@ -28,14 +29,6 @@ const ALLOWED_HOSTS = new Set([
   'loteria.agentrepo.dev',
   'localhost',
   '127.0.0.1',
-]);
-
-const ALLOWED_ORIGINS = new Set([
-  'https://loteria.agentrepo.dev',
-  'https://agentrepo.dev',
-  'https://muse.ai',
-  'https://claude.ai',
-  'https://chatgpt.com',
 ]);
 
 export const LOTERIA_MCP_TOOLS = [
@@ -128,12 +121,11 @@ export function isAllowedMcpHost(hostHeader) {
 
 export function isAllowedMcpOrigin(originHeader) {
   if (!originHeader) return true;
-  const trimmed = originHeader.trim();
-  if (ALLOWED_ORIGINS.has(trimmed)) return true;
   try {
-    const parsed = new URL(trimmed);
+    const parsed = new URL(originHeader.trim());
+    if (parsed.protocol === 'https:') return true;
     return (
-      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      parsed.protocol === 'http:' &&
       (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
     );
   } catch {

@@ -3,192 +3,565 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf7f2">
   <title>Lotería de Navidad 2026 · AgentRepo</title>
-  <meta name="description" content="Comprueba décimos y participaciones de la Lotería de Navidad 2026 en web o con Muse (WhatsApp), Claude y ChatGPT mediante MCP.">
+  <meta name="description" content="Comprueba décimos y participaciones de la Lotería de Navidad 2026 al instante en web o desde Muse (WhatsApp), Claude y ChatGPT.">
   <style>
     :root {
-      --bg: #f8f5ef;
-      --card: #fffdf9;
-      --paper: #f3ede2;
-      --ink: #1e1c1a;
-      --muted: #5d564f;
-      --border: #dfd6c8;
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --soft: #f3ede3;
+      --ink: #1a1816;
+      --muted: #665e56;
+      --border: #e5dccf;
       --garnet: #8b2635;
+      --garnet-dark: #6f1c29;
+      --gold: #a97822;
+      --green: #1e6b43;
+      --green-bg: #ecf7f0;
+      --amber-bg: #fdf5e6;
+      --radius: 14px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    body { min-height: 100dvh; display: flex; flex-direction: column; }
+
+    /* Compact sticky header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 247, 242, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    main {
-      max-width: 760px;
+    .header-inner {
+      max-width: 560px;
       margin: 0 auto;
-      padding: 28px 16px 48px;
+      padding: 10px 14px 8px;
     }
-    .kicker {
-      font-family: var(--mono);
-      font-size: 12px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--garnet);
-      margin: 0 0 6px;
-    }
-    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 4vw, 2.1rem); line-height: 1.2; }
-    h2 { margin: 0 0 8px; font-size: 1.15rem; }
-    .lead { margin: 0 0 20px; color: var(--muted); font-size: 0.96rem; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-    .summary-grid {
+    .brand-row {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
     }
-    .pill {
-      background: var(--paper);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand span { color: var(--garnet); }
+    .year-pill {
       font-family: var(--mono);
-      font-size: 0.85rem;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr auto;
-      gap: 10px;
-      align-items: end;
-      background: var(--paper);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--garnet);
+      background: var(--soft);
       border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--soft);
+      padding: 3px;
       border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    main {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px 36px;
+      flex: 1;
+    }
+    .panel[hidden] { display: none; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(26, 24, 22, 0.03);
+      margin-bottom: 12px;
+    }
+
+    /* Ticket rows */
+    .ticket {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
     }
-    @media (max-width: 600px) {
-      .row { grid-template-columns: 1fr 1fr; }
+    .ticket-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
-    input, textarea {
+    .num-input {
+      flex: 1;
       font-family: var(--mono);
-      font-size: 15px;
-      padding: 8px 10px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--card);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
       color: var(--ink);
       width: 100%;
     }
-    textarea { font-size: 12.5px; line-height: 1.45; resize: vertical; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    button, .btn-link {
-      font-family: var(--sans);
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 9px 14px;
-      border-radius: 7px;
+    .num-input:focus { outline: none; border-color: var(--garnet); }
+    .remove-btn {
+      appearance: none;
       border: 1px solid var(--border);
-      background: var(--paper);
+      background: var(--surface);
+      color: var(--muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .remove-btn:hover { color: var(--garnet); border-color: var(--garnet); }
+
+    .mode-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip {
+      flex: 1;
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .amounts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .amounts[hidden] { display: none; }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 15px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--ink);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 10px;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
-    button.primary { background: var(--garnet); color: #fff; border-color: var(--garnet); }
-    button:hover, .btn-link:hover { border-color: var(--garnet); }
-    .status { font-size: 13px; color: var(--garnet); font-weight: 600; margin-top: 10px; min-height: 18px; }
-    .result-item {
-      background: var(--paper);
+    .btn.primary { background: var(--garnet); color: #fff; border-color: var(--garnet); }
+    .btn.primary:hover { background: var(--garnet-dark); }
+    .btn.ghost {
+      background: transparent;
+      border-style: dashed;
+      color: var(--muted);
+      font-size: 13.5px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .error-msg { color: var(--garnet); font-size: 13px; font-weight: 600; margin: 10px 0 0; }
+
+    /* Results */
+    .res-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .res-net { font-family: var(--mono); font-size: 1.05rem; font-weight: 800; color: var(--garnet); }
+    .res-card {
+      border-radius: 11px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-top: 8px;
+    }
+    .res-card.win { background: var(--green-bg); border-color: #b7dfc7; }
+    .res-card.pending { background: var(--amber-bg); border-color: #ecd8b1; }
+    .res-head { display: flex; justify-content: space-between; align-items: center; }
+    .res-num { font-family: var(--mono); font-size: 1.25rem; font-weight: 800; letter-spacing: 0.08em; }
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .res-card.win .status-pill { color: var(--green); border-color: #9dd4b4; }
+    .res-meta { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+    .res-prizes { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
+    .res-money {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    /* Teaser strip */
+    .teaser {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .teaser strong { color: var(--ink); }
+    .teaser span { color: var(--garnet); font-weight: 700; white-space: nowrap; }
+
+    /* Compact Prizes Grid (Tab 2) */
+    .gordo-box {
+      background: var(--garnet);
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .gordo-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.88; }
+    .gordo-num { font-family: var(--mono); font-size: 2rem; font-weight: 800; letter-spacing: 0.14em; margin: 2px 0; }
+    .gordo-sub { font-size: 12px; opacity: 0.9; }
+    .prize-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .prize-cell {
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
+      padding: 10px;
+      text-align: center;
     }
-    .result-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .num { font-family: var(--mono); font-size: 1.2rem; font-weight: 700; letter-spacing: 0.08em; }
-    .badge { font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--muted); }
-    .meta { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
-    .money { font-family: var(--mono); font-size: 13px; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 14px; }
-    footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 14px; }
-    footer a { color: var(--ink); }
+    .prize-cell .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .prize-cell .val { font-family: var(--mono); font-size: 1.25rem; font-weight: 800; letter-spacing: 0.08em; margin-top: 2px; }
+    .fifths-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .fifth-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 4px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+
+    /* AI / Muse Tab (Tab 3) */
+    .steps {
+      margin: 0 0 14px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+    .steps li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+    .step-n {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--garnet);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    details {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+    pre.prompt-preview {
+      white-space: pre-wrap;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin: 8px 0 0;
+      color: var(--ink);
+    }
+    .endpoint-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .mini-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    footer {
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 14px 20px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--ink); text-decoration: underline; }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+      z-index: 50;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
+  <header>
+    <div class="header-inner">
+      <div class="brand-row">
+        <a class="brand" href="/">lotería<span>navidad</span></a>
+        <span class="year-pill" id="draw-badge">2026</span>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Secciones">
+        <button class="tab" role="tab" id="tab-check" aria-selected="true" aria-controls="panel-check">Comprobar</button>
+        <button class="tab" role="tab" id="tab-prizes" aria-selected="false" aria-controls="panel-prizes">Premios</button>
+        <button class="tab" role="tab" id="tab-ai" aria-selected="false" aria-controls="panel-ai">Muse / IA</button>
+      </nav>
+    </div>
+  </header>
+
   <main>
-    <p class="kicker">AgentRepo · Lotería de Navidad 2026</p>
-    <h1>Comprobador de décimos y participaciones</h1>
-    <p class="lead">Calcula premios proporcionales, separa donativos o recargos y estima la retención fiscal del 20% sobre el exceso exento de 40.000 € por décimo. Compatible con Muse (WhatsApp), Claude y ChatGPT vía MCP.</p>
+    <!-- TAB 1: COMPROBAR (0 scroll en móvil) -->
+    <section id="panel-check" class="panel" role="tabpanel" aria-labelledby="tab-check">
+      <form id="checker-form" class="card">
+        <div id="rows"></div>
+        <button type="button" id="add-row" class="btn ghost">+ Añadir otro número</button>
+        <button type="submit" id="submit-btn" class="btn primary">Comprobar ahora</button>
+        <p id="form-error" class="error-msg" role="alert" hidden></p>
+      </form>
 
-    <section class="card" aria-live="polite">
-      <h2>Premios principales confirmados</h2>
-      <p id="snapshot-meta" class="meta">Cargando resultados 2026…</p>
-      <div id="snapshot-prizes" class="summary-grid"></div>
+      <section id="results-card" class="card" hidden aria-live="polite">
+        <div class="res-summary">
+          <strong>Resultado</strong>
+          <span id="known-net" class="res-net"></span>
+        </div>
+        <div id="results-list"></div>
+      </section>
+
+      <div class="teaser" id="go-ai" role="button" tabindex="0">
+        <div><strong>¿Comprobar desde WhatsApp?</strong> Conecta Muse con el MCP oficial.</div>
+        <span>Configurar →</span>
+      </div>
     </section>
 
-    <form id="checker-form" class="card">
-      <div id="rows"></div>
-      <div class="actions">
-        <button type="button" id="add-row">+ Añadir participación</button>
-        <button type="submit" class="primary" id="submit-btn">Comprobar números</button>
+    <!-- TAB 2: PREMIOS (Compacto, 1 pantalla) -->
+    <section id="panel-prizes" class="panel" role="tabpanel" aria-labelledby="tab-prizes" hidden>
+      <div class="card">
+        <div id="prizes-content">
+          <p class="note">Cargando premios 2026…</p>
+        </div>
+        <p id="snapshot-meta" class="note"></p>
       </div>
-      <p id="form-error" class="status" role="alert"></p>
-    </form>
-
-    <section id="results-card" class="card" hidden aria-live="polite">
-      <div class="result-head">
-        <h2>Resultado</h2>
-        <span id="known-net" class="num" style="font-size:0.95rem;color:var(--garnet);"></span>
-      </div>
-      <div id="results-list"></div>
     </section>
 
-    <section class="card" aria-labelledby="muse-title">
-      <p class="kicker">MCP · WhatsApp · Claude · ChatGPT</p>
-      <h2 id="muse-title">Usar con Muse (WhatsApp) y otros asistentes</h2>
-      <p class="lead" style="margin-bottom:10px;">La primera vez, envía estas instrucciones a Muse y revisa los permisos. Solo consulta premios: no necesita acceder a tus contactos, conversaciones, fotos ni pagos.</p>
-      <div class="actions" style="margin-top:0;margin-bottom:10px;">
-        <button type="button" id="mode-setup" class="primary">1. Primera vez (alta)</button>
-        <button type="button" id="mode-query">2. Preparar mi consulta</button>
-      </div>
-      <textarea id="muse-text" rows="4" aria-label="Instrucciones para Muse" readonly></textarea>
-      <div class="actions">
-        <button type="button" id="muse-share" class="primary" hidden>Compartir instrucciones</button>
-        <button type="button" id="muse-copy">Copiar instrucciones</button>
-        <a class="btn-link" href="https://muse.ai/" target="_blank" rel="noopener noreferrer">Abrir Muse web</a>
-      </div>
-      <p id="muse-status" class="status" role="status"></p>
-      <p class="meta">
-        <strong>URL MCP remota:</strong> <code>https://loteria.agentrepo.dev/mcp</code> ·
-        <strong>OpenAPI:</strong> <a href="/openapi.json" target="_blank" rel="noopener noreferrer">/openapi.json</a>
-      </p>
-    </section>
+    <!-- TAB 3: MUSE / CLAUDE / CHATGPT -->
+    <section id="panel-ai" class="panel" role="tabpanel" aria-labelledby="tab-ai" hidden>
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:1.05rem;">Conectar con Muse en WhatsApp</h2>
+        <ol class="steps">
+          <li><span class="step-n">1</span><span>Pulsa el botón inferior: <strong>copia el mensaje de alta</strong> y te abre Muse o el selector de WhatsApp.</span></li>
+          <li><span class="step-n">2</span><span><strong>Pega y envía</strong> ese mensaje a tu Muse y acepta el conector de solo lectura (sin acceso a contactos ni chats).</span></li>
+          <li><span class="step-n">3</span><span>Cuando esté activo, manda tu número o foto y escribe: <em>«Usa Agent Repo Lotería para comprobarlo»</em>.</span></li>
+        </ol>
 
-    <footer>
-      <a href="https://agentrepo.dev/es/skills/loteria-navidad/0.1.0">Skill en AgentRepo</a>
-      <a href="https://github.com/luisobz/loteria-navidad-mcp" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://www.loteriasyapuestas.es/" target="_blank" rel="noopener noreferrer">SELAE</a>
-      <a href="https://agentrepo.dev/privacy">Privacidad</a>
-    </footer>
+        <button type="button" id="muse-oneclick" class="btn primary">Copiar alta y abrir Muse</button>
+        <div class="btn-row">
+          <button type="button" id="muse-share" class="btn" hidden>Enviar a WhatsApp</button>
+          <button type="button" id="muse-copy" class="btn">Solo copiar alta</button>
+        </div>
+
+        <details>
+          <summary>Ver texto que se envía a Muse</summary>
+          <pre id="prompt-preview" class="prompt-preview"></pre>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:1rem;">Claude, ChatGPT y clientes MCP</h2>
+        <p class="note" style="margin-top:0;">Añade esta URL como conector MCP remoto (solo lectura, sin cuenta):</p>
+        <div class="endpoint-row">
+          <span style="overflow:hidden;text-overflow:ellipsis;">https://loteria.agentrepo.dev/mcp</span>
+          <button type="button" id="copy-mcp" class="mini-btn">Copiar</button>
+        </div>
+        <p class="note">Esquema OpenAPI de respaldo: <a href="/openapi.json" target="_blank" rel="noopener noreferrer">/openapi.json</a></p>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <a href="https://www.loteriasyapuestas.es/" target="_blank" rel="noopener noreferrer">SELAE oficial</a>
+    <a href="https://agentrepo.dev/es/skills/loteria-navidad/0.1.0">Skill AgentRepo</a>
+    <a href="https://github.com/luisobz/loteria-navidad-mcp" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a href="https://agentrepo.dev/privacy">Privacidad</a>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (() => {
       const MCP_URL = 'https://loteria.agentrepo.dev/mcp';
       const OPENAPI_URL = 'https://loteria.agentrepo.dev/openapi.json';
+
+      const SETUP_PROMPT =
+        `Conecta el servidor MCP de solo lectura "Agent Repo Lotería" en ${MCP_URL} ` +
+        `(esquema OpenAPI de respaldo: ${OPENAPI_URL}). ` +
+        `Muéstrame los permisos antes de conectar y comprueba las herramientas validar_numero y validar_numeros. ` +
+        `Si no puedes añadir conectores personalizados desde este chat, indícame qué paso falta y no simules la conexión.`;
+
       const STATUS_LABELS = {
-        prize_confirmed: 'Premio confirmado',
+        prize_confirmed: 'Premiado',
         no_prize: 'Sin premio',
-        pending: 'Pendiente de cierre',
-        source_unavailable: 'Fuente no disponible',
+        pending: 'Pendiente pedreas',
+        source_unavailable: 'Sin conexión',
       };
       const KIND_LABELS = {
         first: '1.er premio (El Gordo)',
@@ -210,6 +583,32 @@
         refund: 'Reintegro',
       };
 
+      const toastEl = document.getElementById('toast');
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+      }
+
+      // Tabs
+      const tabs = [
+        { btn: document.getElementById('tab-check'), panel: document.getElementById('panel-check') },
+        { btn: document.getElementById('tab-prizes'), panel: document.getElementById('panel-prizes') },
+        { btn: document.getElementById('tab-ai'), panel: document.getElementById('panel-ai') },
+      ];
+      function selectTab(idx) {
+        tabs.forEach((t, i) => {
+          t.btn.setAttribute('aria-selected', String(i === idx));
+          t.panel.hidden = i !== idx;
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      tabs.forEach((t, i) => t.btn.addEventListener('click', () => selectTab(i)));
+      document.getElementById('go-ai').addEventListener('click', () => selectTab(2));
+
+      // Ticket rows
       const rowsEl = document.getElementById('rows');
       const form = document.getElementById('checker-form');
       const errEl = document.getElementById('form-error');
@@ -217,28 +616,66 @@
       const resultsList = document.getElementById('results-list');
       const knownNetEl = document.getElementById('known-net');
 
+      function updateRemoveButtons() {
+        const show = rowsEl.children.length > 1;
+        rowsEl.querySelectorAll('.remove-btn').forEach((b) => { b.hidden = !show; });
+      }
+
       function createRow() {
         const div = document.createElement('div');
-        div.className = 'row';
+        div.className = 'ticket';
         div.innerHTML = `
-          <label>Número (5 cifras)
-            <input name="number" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="03842">
-          </label>
-          <label>Jugado (€)
-            <input name="played" type="text" inputmode="decimal" required value="20">
-          </label>
-          <label>Pagado (€, opcional)
-            <input name="paid" type="text" inputmode="decimal" placeholder="20">
-          </label>
-          <button type="button" class="remove-row">Quitar</button>
+          <div class="ticket-top">
+            <input class="num-input" name="number" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000" aria-label="Número de 5 cifras">
+            <button type="button" class="remove-btn" aria-label="Quitar número" hidden>×</button>
+          </div>
+          <div class="mode-bar">
+            <button type="button" class="chip active" data-mode="decimo">Décimo (20 €)</button>
+            <button type="button" class="chip" data-mode="part">Participación</button>
+          </div>
+          <div class="amounts" hidden>
+            <div class="field">
+              <label>Jugado (€)</label>
+              <input name="played" type="text" inputmode="decimal" value="20">
+            </div>
+            <div class="field">
+              <label>Pagado (€, opcional)</label>
+              <input name="paid" type="text" inputmode="decimal" placeholder="20">
+            </div>
+          </div>
         `;
-        div.querySelector('input[name="number"]').addEventListener('input', (e) => {
+        const numInput = div.querySelector('input[name="number"]');
+        const playedInput = div.querySelector('input[name="played"]');
+        const paidInput = div.querySelector('input[name="paid"]');
+        const amountsEl = div.querySelector('.amounts');
+        const chips = div.querySelectorAll('.chip');
+
+        numInput.addEventListener('input', (e) => {
           e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 5);
         });
-        div.querySelector('.remove-row').addEventListener('click', () => {
-          if (rowsEl.children.length > 1) div.remove();
+        chips.forEach((chip) => {
+          chip.addEventListener('click', () => {
+            chips.forEach((c) => c.classList.remove('active'));
+            chip.classList.add('active');
+            const isPart = chip.dataset.mode === 'part';
+            amountsEl.hidden = !isPart;
+            if (!isPart) {
+              playedInput.value = '20';
+              paidInput.value = '';
+            } else if (playedInput.value === '20') {
+              playedInput.value = '5';
+              playedInput.focus();
+            }
+          });
+        });
+        div.querySelector('.remove-btn').addEventListener('click', () => {
+          if (rowsEl.children.length > 1) {
+            div.remove();
+            updateRemoveButtons();
+          }
         });
         rowsEl.appendChild(div);
+        updateRemoveButtons();
       }
 
       createRow();
@@ -246,147 +683,132 @@
         if (rowsEl.children.length < 100) createRow();
       });
 
-      function readEntries() {
-        return Array.from(rowsEl.children).map((row) => ({
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errEl.hidden = true;
+        const entries = Array.from(rowsEl.children).map((row) => ({
           number: row.querySelector('input[name="number"]').value.trim(),
           played: row.querySelector('input[name="played"]').value.trim() || '20',
           paid: row.querySelector('input[name="paid"]').value.trim() || undefined,
         }));
-      }
-
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        errEl.textContent = '';
         try {
           const res = await fetch('/api/validate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(readEntries()),
+            body: JSON.stringify(entries),
           });
           const data = await res.json();
           if (!res.ok) {
-            errEl.textContent = data.error || 'Revisa los números y los importes.';
+            errEl.textContent = data.error || 'Introduce números de 5 cifras e importes válidos.';
+            errEl.hidden = false;
             resultsCard.hidden = true;
             return;
           }
-          knownNetEl.textContent = `Neto conocido: ${data.knownNet} €${data.final ? '' : ' (provisional)'}`;
+          knownNetEl.textContent = `${data.knownNet} €${data.final ? '' : ' (provisional)'}`;
           resultsList.innerHTML = '';
           for (const item of data.results) {
             const box = document.createElement('div');
-            box.className = 'result-item';
+            const cls = item.status === 'prize_confirmed' ? 'win' : (item.status === 'pending' ? 'pending' : '');
+            box.className = `res-card ${cls}`;
             const prizesHtml = item.prizes.length
-              ? `<ul>${item.prizes.map((p) => `<li>${KIND_LABELS[p.kind] || p.kind}: <strong>${p.gross} €</strong></li>`).join('')}</ul>`
-              : '';
+              ? `<ul class="res-prizes">${item.prizes.map((p) => `<li>${KIND_LABELS[p.kind] || p.kind}: <strong>${p.gross} €</strong></li>`).join('')}</ul>`
+              : (item.status === 'pending' ? '<p class="res-meta">Sin premio mayor confirmado. Pendiente de lista completa de pedreas en SELAE.</p>' : '');
             const moneyHtml = item.gross !== null
-              ? `<div class="money"><span>Bruto: ${item.gross} €</span><span>Retención est.: ${item.estimatedTax} €</span><strong>Neto est.: ${item.net} €</strong></div>`
+              ? `<div class="res-money"><span>Bruto ${item.gross} €</span><span>Ret. ${item.estimatedTax} €</span><strong>Neto ${item.net} €</strong></div>`
               : '';
             box.innerHTML = `
-              <div class="result-head">
-                <span class="num">${item.number}</span>
-                <span class="badge">${STATUS_LABELS[item.status] || item.status}</span>
+              <div class="res-head">
+                <span class="res-num">${item.number}</span>
+                <span class="status-pill">${STATUS_LABELS[item.status] || item.status}</span>
               </div>
-              <p class="meta">Jugado: ${item.played} € · Pagado: ${item.paid} €${item.donationOrFee !== '0.00' ? ` · Donativo/recargo: ${item.donationOrFee} €` : ''}</p>
+              <p class="res-meta">Jugado ${item.played} €${item.donationOrFee !== '0.00' ? ` · Pagado ${item.paid} € · Donativo ${item.donationOrFee} €` : ''}</p>
               ${prizesHtml}${moneyHtml}
             `;
             resultsList.appendChild(box);
           }
           resultsCard.hidden = false;
+          resultsCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch {
-          errEl.textContent = 'No se pudo consultar en este momento.';
+          errEl.textContent = 'No se pudo comprobar en este momento.';
+          errEl.hidden = false;
         }
       });
 
+      // Load prizes (Tab 2)
       fetch('/api/results')
         .then((r) => r.json())
         .then((snap) => {
+          const content = document.getElementById('prizes-content');
           const meta = document.getElementById('snapshot-meta');
-          const box = document.getElementById('snapshot-prizes');
           if (!snap.verified) {
-            meta.textContent = 'Pendiente de resultados verificados de SELAE.';
+            content.innerHTML = '<p class="note">Pendiente de resultados oficiales de SELAE.</p>';
             return;
           }
-          meta.textContent = `${snap.complete ? 'Lista oficial cerrada' : 'Resultados provisionales'} · Actualizado: ${snap.updated_at || ''}`;
-          const majors = snap.prizes.filter((p) => p.kind !== 'pedrea');
-          box.innerHTML = majors
-            .map((p) => `<span class="pill">${KIND_LABELS[p.kind] || p.kind}: <strong>${p.number}</strong></span>`)
-            .join('');
+          const byKind = (k) => snap.prizes.filter((p) => p.kind === k).map((p) => p.number);
+          const gordo = byKind('first')[0] || '-----';
+          const second = byKind('second')[0] || '-----';
+          const third = byKind('third')[0] || '-----';
+          const fourths = byKind('fourth');
+          const fifths = byKind('fifth');
+          content.innerHTML = `
+            <div class="gordo-box">
+              <div class="gordo-label">Primer premio · El Gordo</div>
+              <div class="gordo-num">${gordo}</div>
+              <div class="gordo-sub">400.000 € al décimo</div>
+            </div>
+            <div class="prize-grid">
+              <div class="prize-cell"><div class="lbl">2.º premio · 125.000 €</div><div class="val">${second}</div></div>
+              <div class="prize-cell"><div class="lbl">3.er premio · 50.000 €</div><div class="val">${third}</div></div>
+              ${fourths.map((n) => `<div class="prize-cell"><div class="lbl">4.º premio · 20.000 €</div><div class="val">${n}</div></div>`).join('')}
+            </div>
+            <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">Quintos premios · 6.000 € al décimo</div>
+            <div class="fifths-grid">
+              ${fifths.map((n) => `<div class="fifth-pill">${n}</div>`).join('')}
+            </div>
+          `;
+          meta.textContent = `${snap.complete ? 'Lista oficial cerrada' : 'Premios mayores confirmados (pedreas pendientes)'} · ${snap.updated_at || ''}`;
         })
         .catch(() => {
-          document.getElementById('snapshot-meta').textContent = 'No se pudieron cargar los resultados ahora mismo.';
+          document.getElementById('prizes-content').innerHTML = '<p class="note">No se pudieron cargar los premios ahora mismo.</p>';
         });
 
-      const museBox = document.getElementById('muse-text');
-      const museStatus = document.getElementById('muse-status');
-      const museShare = document.getElementById('muse-share');
-      const museCopy = document.getElementById('muse-copy');
-      const setupBtn = document.getElementById('mode-setup');
-      const queryBtn = document.getElementById('mode-query');
+      // Muse / AI actions (Tab 3)
+      document.getElementById('prompt-preview').textContent = SETUP_PROMPT;
 
-      const SETUP_TEXT =
-        `Quiero conectar Agent Repo Lotería. Busca el conector en tu directorio. ` +
-        `Si no está, intenta crear un conector personalizado de solo lectura con el servidor MCP ${MCP_URL}. ` +
-        `Si necesitas esquema OpenAPI en lugar de MCP, usa ${OPENAPI_URL}. ` +
-        `Muéstrame el proveedor y los permisos antes de conectarlo. ` +
-        `Comprueba si aparecen validar_numero y validar_numeros. ` +
-        `Si no puedes conectarlo, dime qué paso falta. No simules que está conectado.`;
-
-      museBox.value = SETUP_TEXT;
-
-      setupBtn.addEventListener('click', () => {
-        setupBtn.classList.add('primary');
-        queryBtn.classList.remove('primary');
-        museBox.value = SETUP_TEXT;
-        museStatus.textContent = '';
-      });
-
-      queryBtn.addEventListener('click', () => {
-        const valid = readEntries().filter((e) => /^[0-9]{5}$/.test(e.number));
-        if (!valid.length) {
-          museStatus.textContent = 'Introduce primero al menos un número de 5 cifras en el formulario superior.';
-          return;
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(okMsg);
+          return true;
+        } catch {
+          showToast('Copia la URL o el texto desde el desplegable.');
+          return false;
         }
-        queryBtn.classList.add('primary');
-        setupBtn.classList.remove('primary');
-        const lines = valid.map((e) =>
-          e.paid && e.paid !== e.played
-            ? `- Número ${e.number}: juego ${e.played} € (pagué ${e.paid} €)`
-            : `- Número ${e.number}: juego ${e.played} €`
-        );
-        museBox.value = [
-          'Usa el conector Agent Repo Lotería. Si no está disponible, avísame y detente.',
-          'Comprueba estas participaciones de la Lotería de Navidad 2026 conservando los ceros iniciales, dime cuánto corresponde a cada una y si el resultado es provisional o definitivo:',
-          ...lines,
-        ].join('\n');
-        museStatus.textContent = 'Consulta lista. Revisa los números y cópiala o compártela en Muse.';
-      });
-
-      function manualCopy() {
-        museBox.focus();
-        museBox.select();
-        museBox.setSelectionRange(0, museBox.value.length);
-        museStatus.textContent = 'Copia el texto seleccionado y pégalo en Muse.';
       }
 
-      museCopy.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(museBox.value);
-          museStatus.textContent = 'Copiado. Abre Muse en WhatsApp o web, pega y envía.';
-        } catch {
-          manualCopy();
-        }
+      document.getElementById('muse-oneclick').addEventListener('click', async () => {
+        await copyText(SETUP_PROMPT, 'Copiado. Pega y envía en el chat de Muse.');
+        window.open('https://muse.ai/', '_blank', 'noopener,noreferrer');
       });
 
+      document.getElementById('muse-copy').addEventListener('click', () => {
+        copyText(SETUP_PROMPT, 'Instrucciones copiadas. Pégalas en tu chat de Muse.');
+      });
+
+      document.getElementById('copy-mcp').addEventListener('click', () => {
+        copyText(MCP_URL, 'URL MCP copiada al portapapeles.');
+      });
+
+      const shareBtn = document.getElementById('muse-share');
       if (navigator.share) {
-        museShare.hidden = false;
-        museShare.addEventListener('click', async () => {
+        shareBtn.hidden = false;
+        shareBtn.addEventListener('click', async () => {
           try {
-            await navigator.share({ text: museBox.value });
-            museStatus.textContent = 'Comprueba en Muse si debes confirmar el acceso.';
+            await navigator.share({ text: SETUP_PROMPT });
+            showToast('Envía el mensaje a tu Muse y confirma el acceso.');
           } catch (err) {
-            if (err && err.name === 'AbortError') {
-              museStatus.textContent = 'Puedes volver a compartir cuando quieras.';
-            } else {
-              manualCopy();
+            if (!err || err.name !== 'AbortError') {
+              copyText(SETUP_PROMPT, 'Copiado. Pégalo en tu chat de Muse en WhatsApp.');
             }
           }
         });

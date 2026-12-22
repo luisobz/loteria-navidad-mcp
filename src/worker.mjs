@@ -15,7 +15,7 @@ const OPENAPI_SPEC = {
   openapi: '3.1.0',
   info: {
     title: 'AgentRepo Lotería de Navidad 2026 API',
-    version: '1.0.0',
+    version: '1.1.0',
     description:
       'API pública de solo lectura para comprobar décimos y participaciones de la Lotería de Navidad 2026 de España, separando donativos y retención fiscal estimada.',
   },
@@ -71,9 +71,11 @@ const OPENAPI_SPEC = {
 };
 
 const MCP_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers':
-    'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version',
+    'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Authorization',
+  'Access-Control-Expose-Headers': 'Mcp-Session-Id, MCP-Protocol-Version',
   'Cache-Control': 'no-store',
   'MCP-Protocol-Version': MCP_DEFAULT_PROTOCOL,
 };
@@ -100,6 +102,7 @@ export default {
     if (url.pathname === '/openapi.json') {
       return jsonResponse(OPENAPI_SPEC, 200, {
         'Cache-Control': 'public, max-age=300',
+        'Access-Control-Allow-Origin': '*',
       });
     }
 
@@ -116,11 +119,12 @@ export default {
             prizes: [],
           },
           200,
-          { 'Cache-Control': 'no-store' },
+          { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' },
         );
       }
       return jsonResponse(snapshot, 200, {
         'Cache-Control': 'public, max-age=60',
+        'Access-Control-Allow-Origin': '*',
       });
     }
 
@@ -139,7 +143,10 @@ export default {
       try {
         const snapshot = await loadLotterySnapshot(resultsUrl);
         const result = validateBatch(items, snapshot);
-        return jsonResponse(result, 200, { 'Cache-Control': 'no-store' });
+        return jsonResponse(result, 200, {
+          'Cache-Control': 'no-store',
+          'Access-Control-Allow-Origin': '*',
+        });
       } catch (err) {
         if (err instanceof LotteryValidationError) {
           return jsonResponse({ error: err.message }, 422);
@@ -151,7 +158,7 @@ export default {
       }
     }
 
-    if (url.pathname === '/mcp') {
+    if (url.pathname === '/mcp' || url.pathname === '/mcp/') {
       const host = request.headers.get('host');
       const origin = request.headers.get('origin');
 
@@ -159,9 +166,7 @@ export default {
         if (!isAllowedMcpOrigin(origin)) {
           return new Response(null, { status: 403 });
         }
-        const headers = { ...MCP_HEADERS };
-        if (origin) headers['Access-Control-Allow-Origin'] = origin;
-        return new Response(null, { status: 204, headers });
+        return new Response(null, { status: 204, headers: MCP_HEADERS });
       }
 
       if (request.method === 'GET' || request.method === 'DELETE') {
@@ -203,9 +208,6 @@ export default {
           );
         }
 
-        const headers = { ...MCP_HEADERS };
-        if (origin) headers['Access-Control-Allow-Origin'] = origin;
-
         const requests = Array.isArray(body) ? body : [body];
         if (requests.length === 0 || requests.length > 20) {
           return jsonResponse(
@@ -215,7 +217,7 @@ export default {
               error: { code: -32600, message: 'Invalid batch size' },
             },
             400,
-            headers,
+            MCP_HEADERS,
           );
         }
 
@@ -231,13 +233,13 @@ export default {
         }
 
         if (responses.length === 0) {
-          return new Response(null, { status: 202, headers });
+          return new Response(null, { status: 202, headers: MCP_HEADERS });
         }
 
         return jsonResponse(
           Array.isArray(body) ? responses : responses[0],
           200,
-          headers,
+          MCP_HEADERS,
         );
       }
     }
