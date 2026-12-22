@@ -6,9 +6,9 @@ Portal: https://platform.muse.ai/ (opción **Submit a connector**)
 
 - **Nombre:** Agent Repo Lotería
 - **Categoría / ámbito:** Consulta informativa de resultados del Sorteo Extraordinario de la Lotería de Navidad de España (sin venta, sin apuestas, sin promociones y sin cobros).
-- **URL del servidor MCP (Streamable HTTP, HTTPS):** `https://agentrepo.dev/api/loteria/mcp`
-- **URL de esquema OpenAPI 3.1 (respaldo de solo lectura):** `https://agentrepo.dev/api/loteria/openapi.json`
-- **Web pública del comprobador:** `https://agentrepo.dev/es/loteria`
+- **URL del servidor MCP (Streamable HTTP, HTTPS):** `https://loteria.agentrepo.dev/mcp`
+- **URL de esquema OpenAPI 3.1 (respaldo de solo lectura):** `https://loteria.agentrepo.dev/openapi.json`
+- **Web pública del comprobador:** `https://loteria.agentrepo.dev/`
 - **Repositorio de código abierto:** `https://github.com/luisobz/loteria-navidad-mcp`
 - **Política de privacidad:** `https://agentrepo.dev/privacy`
 - **Términos de uso:** `https://agentrepo.dev/terms`
@@ -23,15 +23,6 @@ Portal: https://platform.muse.ai/ (opción **Submit a connector**)
 
 1. `validar_numero`: consulta un número de 5 cifras con importe jugado y pagado.
 2. `validar_numeros`: consulta un lote de entre 1 y 100 participaciones, calculando premios proporcionales, donativos/recargos y retención fiscal estimada, diferenciando resultados provisionales (`pending`) de definitivos (`complete`).
-
-## Ejemplos de prueba para revisión
-
-1. Consulta provisional (conservando cero inicial y donativo):
-   - Entrada: `validar_numero(numero="03842", importe_jugado="2.40", importe_pagado="3")`
-   - Resultado esperado: `donationOrFee: "0.60"`, estado `pending` si el sorteo no está cerrado, `net: null` (nunca `0 €`).
-2. Consulta por lote:
-   - Entrada: `validar_numeros(participaciones=[{"number":"11076","played":"2.40","paid":"3.00"},{"number":"00001","played":"20.00","paid":"20.00"}])`
-   - Resultado esperado: detalle individual por participación, retención estimada del 20% sobre el exceso proporcional de 40.000 € por décimo, `knownNet` agregado y campo `final` booleano.
 
 ## Declaración de admisibilidad
 

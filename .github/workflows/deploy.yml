@@ -1,0 +1,54 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm test
+
+      - name: Deploy Cloudflare Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+
+      - name: Smoke test loteria.agentrepo.dev
+        run: |
+          for i in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://loteria.agentrepo.dev/)
+            oa=$(curl -s -o /dev/null -w '%{http_code}' https://loteria.agentrepo.dev/openapi.json)
+            mcp=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://loteria.agentrepo.dev/mcp \
+              -H 'Content-Type: application/json' \
+              -d '{"jsonrpc":"2.0","id":1,"method":"ping"}')
+            if [ "$code" = 200 ] && [ "$oa" = 200 ] && [ "$mcp" = 200 ]; then
+              echo "OK: web=200 openapi=200 mcp=200"
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "Smoke failed: web=$code openapi=$oa mcp=$mcp"
+          exit 1

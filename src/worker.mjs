@@ -1,0 +1,251 @@
+import {
+  DEFAULT_RESULTS_URL,
+  LotteryValidationError,
+  loadLotterySnapshot,
+  validateBatch,
+} from './engine.mjs';
+import {
+  MCP_DEFAULT_PROTOCOL,
+  handleMcpJsonRpc,
+  isAllowedMcpHost,
+  isAllowedMcpOrigin,
+} from './mcp.mjs';
+
+const OPENAPI_SPEC = {
+  openapi: '3.1.0',
+  info: {
+    title: 'AgentRepo Lotería de Navidad 2026 API',
+    version: '1.0.0',
+    description:
+      'API pública de solo lectura para comprobar décimos y participaciones de la Lotería de Navidad 2026 de España, separando donativos y retención fiscal estimada.',
+  },
+  servers: [{ url: 'https://loteria.agentrepo.dev' }],
+  paths: {
+    '/api/results': {
+      get: {
+        operationId: 'getLoteriaResults',
+        summary: 'Obtener snapshot actual de premios confirmados 2026',
+        responses: {
+          200: { description: 'Snapshot de resultados 2026' },
+        },
+      },
+    },
+    '/api/validate': {
+      post: {
+        operationId: 'validateLoteriaTickets',
+        summary: 'Validar entre 1 y 100 décimos o participaciones',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['items'],
+                properties: {
+                  items: {
+                    type: 'array',
+                    minItems: 1,
+                    maxItems: 100,
+                    items: {
+                      type: 'object',
+                      required: ['number'],
+                      properties: {
+                        number: { type: 'string', pattern: '^[0-9]{5}$' },
+                        played: { type: 'string', default: '20' },
+                        paid: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Resultado detallado por participación' },
+          422: { description: 'Error de validación en números o importes' },
+        },
+      },
+    },
+  },
+};
+
+const MCP_HEADERS = {
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers':
+    'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version',
+  'Cache-Control': 'no-store',
+  'MCP-Protocol-Version': MCP_DEFAULT_PROTOCOL,
+};
+
+function jsonResponse(body, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...extraHeaders,
+    },
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const resultsUrl = env?.RESULTS_URL || DEFAULT_RESULTS_URL;
+
+    if (url.pathname === '/health') {
+      return jsonResponse({ status: 'ok' }, 200, { 'Cache-Control': 'no-store' });
+    }
+
+    if (url.pathname === '/openapi.json') {
+      return jsonResponse(OPENAPI_SPEC, 200, {
+        'Cache-Control': 'public, max-age=300',
+      });
+    }
+
+    if (url.pathname === '/api/results' && request.method === 'GET') {
+      const snapshot = await loadLotterySnapshot(resultsUrl);
+      if (!snapshot) {
+        return jsonResponse(
+          {
+            year: 2026,
+            verified: false,
+            complete: false,
+            source: null,
+            updated_at: null,
+            prizes: [],
+          },
+          200,
+          { 'Cache-Control': 'no-store' },
+        );
+      }
+      return jsonResponse(snapshot, 200, {
+        'Cache-Control': 'public, max-age=60',
+      });
+    }
+
+    if (url.pathname === '/api/validate' && request.method === 'POST') {
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ error: 'Cuerpo JSON inválido' }, 400);
+      }
+      const items = Array.isArray(body)
+        ? body
+        : Array.isArray(body?.items)
+          ? body.items
+          : [];
+      try {
+        const snapshot = await loadLotterySnapshot(resultsUrl);
+        const result = validateBatch(items, snapshot);
+        return jsonResponse(result, 200, { 'Cache-Control': 'no-store' });
+      } catch (err) {
+        if (err instanceof LotteryValidationError) {
+          return jsonResponse({ error: err.message }, 422);
+        }
+        return jsonResponse(
+          { error: 'No se pudo comprobar en este momento' },
+          500,
+        );
+      }
+    }
+
+    if (url.pathname === '/mcp') {
+      const host = request.headers.get('host');
+      const origin = request.headers.get('origin');
+
+      if (request.method === 'OPTIONS') {
+        if (!isAllowedMcpOrigin(origin)) {
+          return new Response(null, { status: 403 });
+        }
+        const headers = { ...MCP_HEADERS };
+        if (origin) headers['Access-Control-Allow-Origin'] = origin;
+        return new Response(null, { status: 204, headers });
+      }
+
+      if (request.method === 'GET' || request.method === 'DELETE') {
+        return jsonResponse(
+          {
+            error:
+              'Streamable HTTP stateless endpoint: use POST with JSON-RPC 2.0 payloads.',
+          },
+          405,
+          { ...MCP_HEADERS, Allow: 'POST, OPTIONS' },
+        );
+      }
+
+      if (request.method === 'POST') {
+        if (!isAllowedMcpHost(host) || !isAllowedMcpOrigin(origin)) {
+          return jsonResponse(
+            {
+              jsonrpc: '2.0',
+              id: null,
+              error: { code: -32000, message: 'Forbidden host or origin' },
+            },
+            403,
+            MCP_HEADERS,
+          );
+        }
+
+        let body;
+        try {
+          body = await request.json();
+        } catch {
+          return jsonResponse(
+            {
+              jsonrpc: '2.0',
+              id: null,
+              error: { code: -32700, message: 'Parse error' },
+            },
+            400,
+            MCP_HEADERS,
+          );
+        }
+
+        const headers = { ...MCP_HEADERS };
+        if (origin) headers['Access-Control-Allow-Origin'] = origin;
+
+        const requests = Array.isArray(body) ? body : [body];
+        if (requests.length === 0 || requests.length > 20) {
+          return jsonResponse(
+            {
+              jsonrpc: '2.0',
+              id: null,
+              error: { code: -32600, message: 'Invalid batch size' },
+            },
+            400,
+            headers,
+          );
+        }
+
+        const needsSnapshot = requests.some((r) => r?.method === 'tools/call');
+        const snapshot = needsSnapshot
+          ? await loadLotterySnapshot(resultsUrl)
+          : null;
+
+        const responses = [];
+        for (const rpcReq of requests) {
+          const rpcRes = handleMcpJsonRpc(rpcReq, snapshot);
+          if (rpcRes !== null) responses.push(rpcRes);
+        }
+
+        if (responses.length === 0) {
+          return new Response(null, { status: 202, headers });
+        }
+
+        return jsonResponse(
+          Array.isArray(body) ? responses : responses[0],
+          200,
+          headers,
+        );
+      }
+    }
+
+    if (env?.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+
+    return new Response('Not Found', { status: 404 });
+  },
+};
