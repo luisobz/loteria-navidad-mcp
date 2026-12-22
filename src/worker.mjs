@@ -12,16 +12,63 @@ import {
   isAllowedMcpOrigin,
 } from './mcp.mjs';
 
+const PUBLIC_API_KEY = 'loteria-2026-public';
+
 const OPENAPI_SPEC = {
   openapi: '3.1.0',
   info: {
     title: 'AgentRepo Lotería de Navidad 2026 API',
-    version: '1.1.0',
+    version: '1.2.0',
     description:
-      'API pública de solo lectura para comprobar décimos y participaciones de la Lotería de Navidad 2026 de España, separando donativos y retención fiscal estimada.',
+      'API pública de solo lectura para comprobar décimos y participaciones de la Lotería de Navidad 2026 de España (1.807 premios oficiales). Clave API pública gratuita para conectores personalizados: X-API-Key: loteria-2026-public.',
   },
   servers: [{ url: 'https://loteria.agentrepo.dev' }],
+  components: {
+    securitySchemes: {
+      ApiKeyAuth: {
+        type: 'apiKey',
+        in: 'header',
+        name: 'X-API-Key',
+        description:
+          'Clave pública gratuita de solo lectura: loteria-2026-public',
+      },
+    },
+  },
+  security: [{ ApiKeyAuth: [] }],
   paths: {
+    '/api/check': {
+      get: {
+        operationId: 'checkSingleLoteriaTicket',
+        summary: 'Comprobar un número de 5 cifras vía GET',
+        parameters: [
+          {
+            name: 'n',
+            in: 'query',
+            required: true,
+            schema: { type: 'string', pattern: '^[0-9]{5}$' },
+            description: 'Número de 5 cifras conservando ceros iniciales.',
+          },
+          {
+            name: 'played',
+            in: 'query',
+            required: false,
+            schema: { type: 'string', default: '20' },
+            description: 'Importe jugado en euros.',
+          },
+          {
+            name: 'paid',
+            in: 'query',
+            required: false,
+            schema: { type: 'string' },
+            description: 'Importe pagado en euros (opcional).',
+          },
+        ],
+        responses: {
+          200: { description: 'Resultado del número consultado' },
+          422: { description: 'Número o importes inválidos' },
+        },
+      },
+    },
     '/api/results': {
       get: {
         operationId: 'getLoteriaResults',
@@ -75,11 +122,24 @@ const MCP_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers':
-    'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Authorization',
+    'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Authorization, X-API-Key',
   'Access-Control-Expose-Headers': 'Mcp-Session-Id, MCP-Protocol-Version',
   'Cache-Control': 'no-store',
   'MCP-Protocol-Version': MCP_DEFAULT_PROTOCOL,
 };
+
+function isValidOptionalApiKey(request) {
+  const apiKey = request.headers.get('x-api-key');
+  if (apiKey !== null && apiKey.trim() !== '') {
+    return apiKey.trim() === PUBLIC_API_KEY;
+  }
+  const auth = request.headers.get('authorization');
+  if (auth && auth.toLowerCase().startsWith('bearer ')) {
+    const token = auth.slice(7).trim();
+    if (token !== '') return token === PUBLIC_API_KEY;
+  }
+  return true;
+}
 
 function jsonResponse(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
@@ -108,6 +168,9 @@ export default {
     }
 
     if (url.pathname === '/api/results' && request.method === 'GET') {
+      if (!isValidOptionalApiKey(request)) {
+        return jsonResponse({ error: 'API key inválida. Usa X-API-Key: loteria-2026-public' }, 401);
+      }
       const snapshot = await loadLotterySnapshot(resultsUrl);
       if (!snapshot) {
         return jsonResponse(
@@ -133,6 +196,9 @@ export default {
       (url.pathname === '/api/check' || url.pathname.startsWith('/check/')) &&
       request.method === 'GET'
     ) {
+      if (!isValidOptionalApiKey(request)) {
+        return jsonResponse({ error: 'API key inválida. Usa X-API-Key: loteria-2026-public' }, 401);
+      }
       const numFromPath = url.pathname.startsWith('/check/')
         ? url.pathname.slice('/check/'.length).replace(/\/+$/, '')
         : '';
@@ -171,6 +237,9 @@ export default {
     }
 
     if (url.pathname === '/api/validate' && request.method === 'POST') {
+      if (!isValidOptionalApiKey(request)) {
+        return jsonResponse({ error: 'API key inválida. Usa X-API-Key: loteria-2026-public' }, 401);
+      }
       let body;
       try {
         body = await request.json();
@@ -232,6 +301,12 @@ export default {
             name: 'AgentRepo Lotería de Navidad 2026',
             protocol: 'MCP Streamable HTTP (POST JSON-RPC 2.0)',
             mcp_endpoint: 'https://loteria.agentrepo.dev/mcp',
+            auth: {
+              type: 'apiKey',
+              header: 'X-API-Key',
+              public_read_only_key: PUBLIC_API_KEY,
+              optional: true,
+            },
             tools: ['validar_numero', 'validar_numeros'],
             http_fallback_for_chats_without_mcp:
               'https://loteria.agentrepo.dev/api/check?n={5_digit_number}&played={euros_played}&paid={euros_paid}',
@@ -267,6 +342,20 @@ export default {
       }
 
       if (request.method === 'POST') {
+        if (!isValidOptionalApiKey(request)) {
+          return jsonResponse(
+            {
+              jsonrpc: '2.0',
+              id: null,
+              error: {
+                code: -32001,
+                message: 'Invalid API key. Use X-API-Key: loteria-2026-public',
+              },
+            },
+            401,
+            MCP_HEADERS,
+          );
+        }
         if (!isAllowedMcpHost(host) || !isAllowedMcpOrigin(origin)) {
           return jsonResponse(
             {

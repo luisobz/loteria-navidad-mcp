@@ -241,6 +241,12 @@
           <button type="button" id="copy-mcp" class="mini-btn">Copiar</button>
         </div>
 
+        <div class="label-row">API Key pública (si tu IA la pide)</div>
+        <div class="mcp-box">
+          <span class="mcp-url">loteria-2026-public</span>
+          <button type="button" id="copy-key" class="mini-btn">Copiar</button>
+        </div>
+
         <div class="label-row">2. Texto para activarlo en tu IA</div>
         <div id="prompt-preview" class="prompt-box"></div>
 
@@ -294,8 +300,9 @@
   <script>
     (() => {
       const MCP_URL = 'https://loteria.agentrepo.dev/mcp';
+      const PUBLIC_API_KEY = 'loteria-2026-public';
       const SETUP_PROMPT =
-        `Conecta el servidor MCP "Agent Repo Lotería" en ${MCP_URL} (solo lectura) y comprueba mis décimos y participaciones de la Lotería de Navidad 2026 conservando los ceros iniciales, donativos y retención fiscal.`;
+        `Conecta el servidor MCP "Agent Repo Lotería" en ${MCP_URL} (solo lectura; si te pide API Key usa cabecera X-API-Key: ${PUBLIC_API_KEY}) y comprueba mis décimos de la Lotería de Navidad 2026.`;
 
       const STATUS_LABELS = {
         prize_confirmed: 'Premiado',
@@ -360,6 +367,7 @@
       // Portada IA
       document.getElementById('prompt-preview').textContent = SETUP_PROMPT;
       document.getElementById('copy-mcp').addEventListener('click', () => copyText(MCP_URL, 'URL del MCP copiada.'));
+      document.getElementById('copy-key').addEventListener('click', () => copyText(PUBLIC_API_KEY, 'API Key copiada.'));
       document.getElementById('copy-prompt').addEventListener('click', () => copyText(SETUP_PROMPT, 'Texto copiado. Pégalo en tu IA.'));
 
       const shareBtn = document.getElementById('share-prompt');

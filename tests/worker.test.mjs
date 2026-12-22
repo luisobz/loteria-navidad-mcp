@@ -83,6 +83,35 @@ test('worker serves health, openapi.json and rejects forbidden MCP host', async 
   assert.equal(oa.status, 200);
   const spec = await oa.json();
   assert.equal(spec.openapi, '3.1.0');
+  assert.equal(spec.components.securitySchemes.ApiKeyAuth.name, 'X-API-Key');
+
+  const validKey = await worker.fetch(
+    new Request('https://loteria.agentrepo.dev/mcp', {
+      method: 'POST',
+      headers: {
+        Host: 'loteria.agentrepo.dev',
+        'Content-Type': 'application/json',
+        'X-API-Key': 'loteria-2026-public',
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+    }),
+    {},
+  );
+  assert.equal(validKey.status, 200);
+
+  const badKey = await worker.fetch(
+    new Request('https://loteria.agentrepo.dev/mcp', {
+      method: 'POST',
+      headers: {
+        Host: 'loteria.agentrepo.dev',
+        'Content-Type': 'application/json',
+        'X-API-Key': 'invalid-key',
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+    }),
+    {},
+  );
+  assert.equal(badKey.status, 401);
 
   const badHost = await worker.fetch(
     new Request('https://evil.example/mcp', {
