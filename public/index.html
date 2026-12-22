@@ -4,8 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf7f2">
-  <title>Lotería de Navidad 2026 · AgentRepo</title>
-  <meta name="description" content="Comprueba décimos y participaciones de la Lotería de Navidad 2026 al instante en web o desde Muse (WhatsApp), Claude y ChatGPT.">
+  <title>Lotería de Navidad 2026 en tu IA (MCP) · AgentRepo</title>
+  <meta name="description" content="Conecta el MCP público de la Lotería de Navidad 2026 (1.807 premios oficiales definitivos) a tu IA: ChatGPT, Claude, Muse o Codex.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lotería de Navidad 2026 en tu IA (MCP) · AgentRepo">
+  <meta property="og:description" content="Comprueba tus décimos y participaciones directamente desde tu IA con el MCP oficial de solo lectura (1.807 premios 2026).">
+  <meta property="og:url" content="https://loteria.agentrepo.dev/">
   <style>
     :root {
       --bg: #faf7f2;
@@ -16,7 +20,6 @@
       --border: #e5dccf;
       --garnet: #8b2635;
       --garnet-dark: #6f1c29;
-      --gold: #a97822;
       --green: #1e6b43;
       --green-bg: #ecf7f0;
       --amber-bg: #fdf5e6;
@@ -28,7 +31,6 @@
     html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
     body { min-height: 100dvh; display: flex; flex-direction: column; }
 
-    /* Compact sticky header */
     header {
       position: sticky;
       top: 0;
@@ -37,40 +39,12 @@
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-    .header-inner {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 10px 14px 8px;
-    }
-    .brand-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: -0.02em;
-      text-decoration: none;
-      color: var(--ink);
-    }
+    .header-inner { max-width: 560px; margin: 0 auto; padding: 10px 14px 8px; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; text-decoration: none; color: var(--ink); }
     .brand span { color: var(--garnet); }
-    .year-pill {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--garnet);
-      background: var(--soft);
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
+    .year-pill { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--green); background: var(--green-bg); border: 1px solid #b7dfc7; padding: 2px 8px; border-radius: 999px; }
 
-    /* Segmented Tabs */
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -91,21 +65,10 @@
       padding: 8px 6px;
       border-radius: 7px;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
     }
-    .tab[aria-selected="true"] {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    }
+    .tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
 
-    main {
-      width: 100%;
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 14px 14px 36px;
-      flex: 1;
-    }
+    main { width: 100%; max-width: 560px; margin: 0 auto; padding: 14px 14px 32px; flex: 1; }
     .panel[hidden] { display: none; }
 
     .card {
@@ -116,98 +79,56 @@
       box-shadow: 0 1px 2px rgba(26, 24, 22, 0.03);
       margin-bottom: 12px;
     }
+    h1 { margin: 0 0 6px; font-size: 1.25rem; line-height: 1.25; letter-spacing: -0.02em; }
+    .sub { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
 
-    /* Ticket rows */
-    .ticket {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .ticket-top {
+    .label-row { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+    .mcp-box {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-    }
-    .num-input {
-      flex: 1;
-      font-family: var(--mono);
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-align: center;
-      padding: 10px 8px;
-      border-radius: 10px;
+      background: var(--bg);
       border: 1.5px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      width: 100%;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
     }
-    .num-input:focus { outline: none; border-color: var(--garnet); }
-    .remove-btn {
+    .mcp-url {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mini-btn {
       appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      font-size: 18px;
-      line-height: 1;
+      border: 1px solid var(--garnet);
+      background: var(--garnet);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .remove-btn:hover { color: var(--garnet); border-color: var(--garnet); }
 
-    .mode-bar {
-      display: flex;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .chip {
-      flex: 1;
-      appearance: none;
+    .prompt-box {
+      background: var(--bg);
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 8px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--ink);
-      color: #fff;
-      border-color: var(--ink);
-    }
-    .amounts {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .amounts[hidden] { display: none; }
-    .field label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .field input {
-      width: 100%;
-      font-family: var(--mono);
-      font-size: 15px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.45;
       color: var(--ink);
+      margin-bottom: 10px;
+      user-select: all;
     }
 
-    /* Buttons */
     .btn {
       width: 100%;
       appearance: none;
@@ -228,228 +149,66 @@
     }
     .btn.primary { background: var(--garnet); color: #fff; border-color: var(--garnet); }
     .btn.primary:hover { background: var(--garnet-dark); }
-    .btn.ghost {
-      background: transparent;
-      border-style: dashed;
-      color: var(--muted);
-      font-size: 13.5px;
-      padding: 9px 12px;
-      margin-bottom: 10px;
-    }
+    .btn.ghost { background: transparent; border-style: dashed; color: var(--muted); font-size: 13.5px; padding: 9px 12px; margin-bottom: 10px; }
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .note { font-size: 12px; color: var(--muted); margin: 10px 0 0; line-height: 1.45; }
+
+    /* Web checker (Tab 2) */
+    .ticket { border: 1px solid var(--border); background: var(--bg); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .ticket-top { display: flex; align-items: center; gap: 8px; }
+    .num-input {
+      flex: 1; font-family: var(--mono); font-size: 26px; font-weight: 700; letter-spacing: 0.14em;
+      text-align: center; padding: 10px 8px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--ink); width: 100%;
+    }
+    .num-input:focus { outline: none; border-color: var(--garnet); }
+    .remove-btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      width: 36px; height: 36px; border-radius: 9px; font-size: 18px; line-height: 1; cursor: pointer; flex-shrink: 0;
+    }
+    .mode-bar { display: flex; gap: 6px; margin-top: 10px; }
+    .chip { flex: 1; appearance: none; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12.5px; font-weight: 600; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+    .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .amounts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .amounts[hidden] { display: none; }
+    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field input { width: 100%; font-family: var(--mono); font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
     .error-msg { color: var(--garnet); font-size: 13px; font-weight: 600; margin: 10px 0 0; }
 
-    /* Results */
-    .res-summary {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
+    .res-summary { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .res-net { font-family: var(--mono); font-size: 1.05rem; font-weight: 800; color: var(--garnet); }
-    .res-card {
-      border-radius: 11px;
-      padding: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      margin-top: 8px;
-    }
+    .res-card { border-radius: 11px; padding: 12px; border: 1px solid var(--border); background: var(--bg); margin-top: 8px; }
     .res-card.win { background: var(--green-bg); border-color: #b7dfc7; }
     .res-card.pending { background: var(--amber-bg); border-color: #ecd8b1; }
     .res-head { display: flex; justify-content: space-between; align-items: center; }
     .res-num { font-family: var(--mono); font-size: 1.25rem; font-weight: 800; letter-spacing: 0.08em; }
-    .status-pill {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--ink);
-    }
+    .status-pill { font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
     .res-card.win .status-pill { color: var(--green); border-color: #9dd4b4; }
     .res-meta { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
     .res-prizes { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
-    .res-money {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(0, 0, 0, 0.08);
-    }
+    .res-money { display: flex; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 12.5px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(0, 0, 0, 0.08); }
 
-    /* Teaser strip */
-    .teaser {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .teaser strong { color: var(--ink); }
-    .teaser span { color: var(--garnet); font-weight: 700; white-space: nowrap; }
-
-    /* Compact Prizes Grid (Tab 2) */
-    .gordo-box {
-      background: var(--garnet);
-      color: #fff;
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-      margin-bottom: 10px;
-    }
+    /* Prizes (Tab 3) */
+    .gordo-box { background: var(--garnet); color: #fff; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 10px; }
     .gordo-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.88; }
     .gordo-num { font-family: var(--mono); font-size: 2rem; font-weight: 800; letter-spacing: 0.14em; margin: 2px 0; }
     .gordo-sub { font-size: 12px; opacity: 0.9; }
-    .prize-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .prize-cell {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-    }
+    .prize-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .prize-cell { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
     .prize-cell .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
     .prize-cell .val { font-family: var(--mono); font-size: 1.25rem; font-weight: 800; letter-spacing: 0.08em; margin-top: 2px; }
-    .fifths-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .fifth-pill {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 4px;
-      text-align: center;
-      font-family: var(--mono);
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+    .fifths-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .fifth-pill { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 4px; text-align: center; font-family: var(--mono); font-size: 13px; font-weight: 700; }
 
-    /* AI / Muse Tab (Tab 3) */
-    .steps {
-      margin: 0 0 14px;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 8px;
-    }
-    .steps li {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      font-size: 13.5px;
-      line-height: 1.4;
-    }
-    .step-n {
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      background: var(--garnet);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-    details {
-      margin-top: 12px;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-    summary { cursor: pointer; font-weight: 600; color: var(--ink); }
-    pre.prompt-preview {
-      white-space: pre-wrap;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin: 8px 0 0;
-      color: var(--ink);
-    }
-    .endpoint-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 10px;
-      margin-top: 10px;
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-    .mini-btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 6px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    footer {
-      max-width: 560px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 0 14px 20px;
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 14px;
-    }
+    footer { max-width: 560px; width: 100%; margin: 0 auto; padding: 0 14px 20px; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
     footer a { color: var(--muted); text-decoration: none; }
     footer a:hover { color: var(--ink); text-decoration: underline; }
 
     #toast {
-      position: fixed;
-      left: 50%;
-      bottom: 18px;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--ink);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 10px 16px;
-      border-radius: 999px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
-      max-width: calc(100vw - 28px);
-      text-align: center;
-      z-index: 50;
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(16px);
+      background: var(--ink); color: #fff; font-size: 13px; font-weight: 600;
+      padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s; max-width: calc(100vw - 28px); text-align: center; z-index: 50;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
@@ -459,19 +218,43 @@
     <div class="header-inner">
       <div class="brand-row">
         <a class="brand" href="/">lotería<span>navidad</span></a>
-        <span class="year-pill" id="draw-badge">2026</span>
+        <span class="year-pill">2026 · Oficial</span>
       </div>
       <nav class="tabs" role="tablist" aria-label="Secciones">
-        <button class="tab" role="tab" id="tab-check" aria-selected="true" aria-controls="panel-check">Comprobar</button>
+        <button class="tab" role="tab" id="tab-ai" aria-selected="true" aria-controls="panel-ai">IA</button>
+        <button class="tab" role="tab" id="tab-check" aria-selected="false" aria-controls="panel-check">Web</button>
         <button class="tab" role="tab" id="tab-prizes" aria-selected="false" aria-controls="panel-prizes">Premios</button>
-        <button class="tab" role="tab" id="tab-ai" aria-selected="false" aria-controls="panel-ai">IA</button>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- TAB 1: COMPROBAR (0 scroll en móvil) -->
-    <section id="panel-check" class="panel" role="tabpanel" aria-labelledby="tab-check">
+    <!-- PORTADA (TAB 1): MCP + TEXTO PARA ACTIVAR EN TU IA -->
+    <section id="panel-ai" class="panel" role="tabpanel" aria-labelledby="tab-ai">
+      <div class="card">
+        <h1>Comprueba la Lotería 2026 desde tu IA</h1>
+        <p class="sub">Conecta este MCP gratuito (1.807 premios oficiales, pedreas, donativos y retención) a ChatGPT, Claude, Muse o Codex.</p>
+
+        <div class="label-row">1. Enlace del servidor MCP</div>
+        <div class="mcp-box">
+          <span class="mcp-url">https://loteria.agentrepo.dev/mcp</span>
+          <button type="button" id="copy-mcp" class="mini-btn">Copiar</button>
+        </div>
+
+        <div class="label-row">2. Texto para activarlo en tu IA</div>
+        <div id="prompt-preview" class="prompt-box"></div>
+
+        <button type="button" id="copy-prompt" class="btn primary">Copiar texto para mi IA</button>
+        <div class="btn-row">
+          <button type="button" id="share-prompt" class="btn" hidden>Compartir</button>
+          <button type="button" id="go-web" class="btn">Comprobar en web</button>
+        </div>
+        <p class="note">Pega el enlace en Conectores de ChatGPT o Claude, o pega el texto directamente en tu chat de Muse.</p>
+      </div>
+    </section>
+
+    <!-- TAB 2: COMPROBADOR WEB MANUAL -->
+    <section id="panel-check" class="panel" role="tabpanel" aria-labelledby="tab-check" hidden>
       <form id="checker-form" class="card">
         <div id="rows"></div>
         <button type="button" id="add-row" class="btn ghost">+ Añadir otro número</button>
@@ -486,14 +269,9 @@
         </div>
         <div id="results-list"></div>
       </section>
-
-      <div class="teaser" id="go-ai" role="button" tabindex="0">
-        <div><strong>¿Comprobar con tu IA?</strong> ChatGPT, Claude o Muse.</div>
-        <span>Abrir IA →</span>
-      </div>
     </section>
 
-    <!-- TAB 2: PREMIOS (Compacto, 1 pantalla) -->
+    <!-- TAB 3: PREMIOS -->
     <section id="panel-prizes" class="panel" role="tabpanel" aria-labelledby="tab-prizes" hidden>
       <div class="card">
         <div id="prizes-content">
@@ -502,28 +280,11 @@
         <p id="snapshot-meta" class="note"></p>
       </div>
     </section>
-
-    <!-- TAB 3: IA -->
-    <section id="panel-ai" class="panel" role="tabpanel" aria-labelledby="tab-ai" hidden>
-      <div class="card">
-        <h2 style="margin:0 0 10px;font-size:1.05rem;">Abrir con tu asistente</h2>
-        <div class="btn-row" style="margin-top:0;margin-bottom:8px;">
-          <a id="open-chatgpt" class="btn primary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
-          <a id="open-claude" class="btn primary" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a>
-        </div>
-        <button type="button" id="muse-oneclick" class="btn">Copiar y abrir Muse</button>
-        <div class="btn-row">
-          <button type="button" id="muse-share" class="btn" hidden>Compartir texto</button>
-          <button type="button" id="copy-mcp" class="btn">Copiar enlace IA</button>
-        </div>
-        <p class="note">En Muse pega el texto en tu chat y acepta el permiso. En ChatGPT o Claude también puedes añadir el enlace en conectores.</p>
-      </div>
-    </section>
   </main>
 
   <footer>
     <a href="https://www.loteriasyapuestas.es/" target="_blank" rel="noopener noreferrer">SELAE oficial</a>
-    <a href="https://agentrepo.dev/es/skills/loteria-navidad/0.1.0">Skill AgentRepo</a>
+    <a href="https://agentrepo.dev/es/skills/loteria-navidad/0.2.0">Skill AgentRepo</a>
     <a href="https://github.com/luisobz/loteria-navidad-mcp" target="_blank" rel="noopener noreferrer">GitHub</a>
     <a href="https://agentrepo.dev/privacy">Privacidad</a>
   </footer>
@@ -533,18 +294,13 @@
   <script>
     (() => {
       const MCP_URL = 'https://loteria.agentrepo.dev/mcp';
-      const OPENAPI_URL = 'https://loteria.agentrepo.dev/openapi.json';
-
       const SETUP_PROMPT =
-        `Conecta el servidor MCP de solo lectura "Agent Repo Lotería" en ${MCP_URL} ` +
-        `(esquema OpenAPI de respaldo: ${OPENAPI_URL}). ` +
-        `Muéstrame los permisos antes de conectar y comprueba las herramientas validar_numero y validar_numeros. ` +
-        `Si no puedes añadir conectores personalizados desde este chat, indícame qué paso falta y no simules la conexión.`;
+        `Conecta el servidor MCP "Agent Repo Lotería" en ${MCP_URL} (solo lectura) y comprueba mis décimos y participaciones de la Lotería de Navidad 2026 conservando los ceros iniciales, donativos y retención fiscal.`;
 
       const STATUS_LABELS = {
         prize_confirmed: 'Premiado',
         no_prize: 'Sin premio',
-        pending: 'Pendiente pedreas',
+        pending: 'Pendiente',
         source_unavailable: 'Sin conexión',
       };
       const KIND_LABELS = {
@@ -573,14 +329,23 @@
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+      }
+
+      async function copyText(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(okMsg);
+        } catch {
+          showToast('Selecciona y copia el texto manualmente.');
+        }
       }
 
       // Tabs
       const tabs = [
+        { btn: document.getElementById('tab-ai'), panel: document.getElementById('panel-ai') },
         { btn: document.getElementById('tab-check'), panel: document.getElementById('panel-check') },
         { btn: document.getElementById('tab-prizes'), panel: document.getElementById('panel-prizes') },
-        { btn: document.getElementById('tab-ai'), panel: document.getElementById('panel-ai') },
       ];
       function selectTab(idx) {
         tabs.forEach((t, i) => {
@@ -590,9 +355,28 @@
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
       tabs.forEach((t, i) => t.btn.addEventListener('click', () => selectTab(i)));
-      document.getElementById('go-ai').addEventListener('click', () => selectTab(2));
+      document.getElementById('go-web').addEventListener('click', () => selectTab(1));
 
-      // Ticket rows
+      // Portada IA
+      document.getElementById('prompt-preview').textContent = SETUP_PROMPT;
+      document.getElementById('copy-mcp').addEventListener('click', () => copyText(MCP_URL, 'URL del MCP copiada.'));
+      document.getElementById('copy-prompt').addEventListener('click', () => copyText(SETUP_PROMPT, 'Texto copiado. Pégalo en tu IA.'));
+
+      const shareBtn = document.getElementById('share-prompt');
+      if (navigator.share) {
+        shareBtn.hidden = false;
+        shareBtn.addEventListener('click', async () => {
+          try {
+            await navigator.share({ text: SETUP_PROMPT });
+          } catch (err) {
+            if (!err || err.name !== 'AbortError') {
+              copyText(SETUP_PROMPT, 'Texto copiado. Pégalo en tu IA.');
+            }
+          }
+        });
+      }
+
+      // Ticket rows (Tab 2)
       const rowsEl = document.getElementById('rows');
       const form = document.getElementById('checker-form');
       const errEl = document.getElementById('form-error');
@@ -696,7 +480,7 @@
             box.className = `res-card ${cls}`;
             const prizesHtml = item.prizes.length
               ? `<ul class="res-prizes">${item.prizes.map((p) => `<li>${KIND_LABELS[p.kind] || p.kind}: <strong>${p.gross} €</strong></li>`).join('')}</ul>`
-              : (item.status === 'pending' ? '<p class="res-meta">Sin premio mayor confirmado. Pendiente de lista completa de pedreas en SELAE.</p>' : '');
+              : '';
             const moneyHtml = item.gross !== null
               ? `<div class="res-money"><span>Bruto ${item.gross} €</span><span>Ret. ${item.estimatedTax} €</span><strong>Neto ${item.net} €</strong></div>`
               : '';
@@ -718,7 +502,7 @@
         }
       });
 
-      // Load prizes (Tab 2)
+      // Load prizes (Tab 3)
       fetch('/api/results')
         .then((r) => r.json())
         .then((snap) => {
@@ -750,50 +534,11 @@
               ${fifths.map((n) => `<div class="fifth-pill">${n}</div>`).join('')}
             </div>
           `;
-          meta.textContent = `${snap.complete ? 'Lista oficial cerrada' : 'Premios mayores confirmados (pedreas pendientes)'} · ${snap.updated_at || ''}`;
+          meta.textContent = `${snap.complete ? 'Lista oficial definitiva (1.807 premios)' : 'Resultados provisionales'} · ${snap.updated_at || ''}`;
         })
         .catch(() => {
           document.getElementById('prizes-content').innerHTML = '<p class="note">No se pudieron cargar los premios ahora mismo.</p>';
         });
-
-      // IA actions (Tab 3)
-      const encodedPrompt = encodeURIComponent(SETUP_PROMPT);
-      document.getElementById('open-chatgpt').href = `https://chatgpt.com/?q=${encodedPrompt}`;
-      document.getElementById('open-claude').href = `https://claude.ai/new?q=${encodedPrompt}`;
-
-      async function copyText(text, okMsg) {
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast(okMsg);
-          return true;
-        } catch {
-          showToast('No se pudo copiar automáticamente.');
-          return false;
-        }
-      }
-
-      document.getElementById('muse-oneclick').addEventListener('click', async () => {
-        await copyText(SETUP_PROMPT, 'Copiado. Pégalo en tu chat de Muse.');
-        window.open('https://muse.ai/', '_blank', 'noopener,noreferrer');
-      });
-
-      document.getElementById('copy-mcp').addEventListener('click', () => {
-        copyText(MCP_URL, 'Enlace copiado.');
-      });
-
-      const shareBtn = document.getElementById('muse-share');
-      if (navigator.share) {
-        shareBtn.hidden = false;
-        shareBtn.addEventListener('click', async () => {
-          try {
-            await navigator.share({ text: SETUP_PROMPT });
-          } catch (err) {
-            if (!err || err.name !== 'AbortError') {
-              copyText(SETUP_PROMPT, 'Copiado. Pégalo en tu chat.');
-            }
-          }
-        });
-      }
     })();
   </script>
 </body>
